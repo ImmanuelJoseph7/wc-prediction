@@ -1024,3 +1024,4 @@ function renderScoring() {
   }
 
   document.getElementById("scoring-content").innerHTML = html;
+}
