@@ -706,7 +706,7 @@ function renderBreakdown() {
     html += sorted.map((u, i) => `<th title="${u.user}">${initials[i]}</th>`).join("");
     html += '</tr></thead><tbody>';
     for (const m of finished) {
-      html += `<tr><td class="game-cell">${flag(m.home_team)}<span class="abr">${shortName(m.home_team)} ${m.home_score}–${m.away_score} ${shortName(m.away_team)}</span>${flag(m.away_team)}</td>`;
+      html += `<tr><td class="game-cell">${flag(m.home_team)}<span class="abr">${teamTLA(m.home_team)} ${m.home_score}–${m.away_score} ${teamTLA(m.away_team)}</span>${flag(m.away_team)}</td>`;
       for (const u of sorted) {
         const p = predictions.find(pr => pr.user === u.user && pr.match_id === m.id);
         if (!p) { html += '<td class="bd-cell bd-none">–</td>'; continue; }
