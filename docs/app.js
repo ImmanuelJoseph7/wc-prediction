@@ -1016,5 +1016,11 @@ function renderScoring() {
     html += '</table>';
   }
 
+  html += '<h3>⏰ Prediction Deadline</h3>';
+  if (activeGame.prediction_window === 'matchday') {
+    html += '<p>Predictions for each matchday lock when the <strong>first game of that matchday kicks off</strong>. You cannot change predictions after that point.</p>';
+  } else {
+    html += '<p>Predictions are open for matches kicking off within the next <strong>48 hours</strong>. Predictions lock once a match begins.</p>';
+  }
+
   document.getElementById("scoring-content").innerHTML = html;
-}
