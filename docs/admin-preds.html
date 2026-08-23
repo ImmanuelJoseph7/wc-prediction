@@ -35,6 +35,16 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const HEADERS = {"apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`};
 const ADMIN_HASH = "41c991eb6a66242c0454191244278183ce58cf4a6bcd372f799e4b9cc01886af";
 const FLAGS = {"Algeria":"dz","Argentina":"ar","Australia":"au","Austria":"at","Belgium":"be","Bosnia-Herzegovina":"ba","Brazil":"br","Canada":"ca","Cape Verde Islands":"cv","Colombia":"co","Congo DR":"cd","Croatia":"hr","Curaçao":"cw","Czechia":"cz","Ecuador":"ec","Egypt":"eg","England":"gb-eng","France":"fr","Germany":"de","Ghana":"gh","Haiti":"ht","Iran":"ir","Iraq":"iq","Ivory Coast":"ci","Japan":"jp","Jordan":"jo","Mexico":"mx","Morocco":"ma","Netherlands":"nl","New Zealand":"nz","Norway":"no","Panama":"pa","Paraguay":"py","Portugal":"pt","Qatar":"qa","Saudi Arabia":"sa","Scotland":"gb-sct","Senegal":"sn","South Africa":"za","South Korea":"kr","Spain":"es","Sweden":"se","Switzerland":"ch","Tunisia":"tn","Turkey":"tr","United States":"us","Uruguay":"uy","Uzbekistan":"uz"};
+const PL_TLA = {
+  "Arsenal FC":"ARS","Aston Villa FC":"AVL","Chelsea FC":"CHE","Everton FC":"EVE",
+  "Fulham FC":"FUL","Liverpool FC":"LIV","Manchester City FC":"MCI",
+  "Manchester United FC":"MUN","Newcastle United FC":"NEW","Sunderland AFC":"SUN",
+  "Tottenham Hotspur FC":"TOT","Hull City AFC":"HUL","Leeds United FC":"LEE",
+  "Ipswich Town FC":"IPS","Nottingham Forest FC":"NOT","Crystal Palace FC":"CRY",
+  "Brighton & Hove Albion FC":"BHA","Brentford FC":"BRE","AFC Bournemouth":"BOU",
+  "Coventry City FC":"COV"
+};
+const teamTLA = (team) => PL_TLA[team] || team.replace(/ FC$| AFC$/, '');
 const flag = (team) => { const c = FLAGS[team]; return c ? `<img src="https://flagcdn.com/16x12/${c}.png" alt="${team}" style="vertical-align:middle">` : ""; };
 
 let activeGameId = null;
@@ -131,9 +141,7 @@ async function render() {
       html += '</tr></thead><tbody>';
       for (const m of mdMatches) {
         const dt = new Date(m.datetime).toLocaleDateString([], { day: 'numeric', month: 'short' });
-        const homeShort = m.home_team ? m.home_team.replace(/ FC$| AFC$/, '') : '?';
-        const awayShort = m.away_team ? m.away_team.replace(/ FC$| AFC$/, '') : '?';
-        html += `<tr><td class="game-cell"><span class="abr">${homeShort} v ${awayShort}</span> <small>${dt}</small></td>`;
+        html += `<tr><td class="game-cell"><span class="abr">${teamTLA(m.home_team)} v ${teamTLA(m.away_team)}</span> <small>${dt}</small></td>`;
         for (const u of users) {
           const p = predictions.find(pr => pr.user === u && pr.match_id === m.id);
           if (!p) { html += '<td class="bd-cell bd-none">–</td>'; continue; }
