@@ -493,13 +493,8 @@ function renderPredict() {
       container.innerHTML = navHtml + "<p>No matches for this matchday.</p>";
     } else {
       upcoming = mdMatches.sort((a, b) => a.datetime.localeCompare(b.datetime));
-      const firstKickoff = new Date(allMdMatches.sort((a, b) => a.datetime.localeCompare(b.datetime))[0].datetime);
-      const matchdayLocked = now >= firstKickoff;
-      const lockedBanner = matchdayLocked
-        ? `<p class="matchday-locked-msg">🔒 Predictions are locked — matchday ${predictMatchday} has started.</p>`
-        : "";
-      container.innerHTML = navHtml + lockedBanner + renderMatchCards(upcoming, now, matchdayLocked);
-      document.getElementById("submit-preds").disabled = matchdayLocked;
+      container.innerHTML = navHtml + renderMatchCards(upcoming, now);
+      document.getElementById("submit-preds").disabled = false;
     }
 
     // Nav handlers
@@ -1018,7 +1013,7 @@ function renderScoring() {
 
   html += '<h3>⏰ Prediction Deadline</h3>';
   if (activeGame.prediction_window === 'matchday') {
-    html += '<p>Predictions for each matchday lock when the <strong>first game of that matchday kicks off</strong>. You cannot change predictions after that point.</p>';
+    html += '<p>Predictions for each game lock at <strong>kickoff</strong>. You can predict games in a matchday independently up until each one starts.</p>';
   } else {
     html += '<p>Predictions are open for matches kicking off within the next <strong>48 hours</strong>. Predictions lock once a match begins.</p>';
   }
