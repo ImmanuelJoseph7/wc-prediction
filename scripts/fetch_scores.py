@@ -1,5 +1,6 @@
 """Fetch latest match scores from football-data.org and update Supabase."""
 import os
+import sys
 import requests
 from datetime import datetime, timezone
 
@@ -18,6 +19,7 @@ def get_active_games():
         f"{SUPABASE_URL}/rest/v1/games?status=eq.active&select=id,competition_code,season",
         headers=READ_HEADERS
     )
+    r.raise_for_status()
     return r.json()
 
 
@@ -40,9 +42,11 @@ def fetch_and_update(game):
         f"{SUPABASE_URL}/rest/v1/matches_v2?game_id=eq.{game_id}&select=id,external_id,status,home_score,away_score,home_team,away_team,matchday,kickoff",
         headers=READ_HEADERS
     )
+    r.raise_for_status()
     local_by_ext = {m["external_id"]: m for m in r.json()}
 
     updated = 0
+    failed = 0
     for api in api_matches:
         ext_id = api["id"]
         score = api["score"]
@@ -123,20 +127,32 @@ def fetch_and_update(game):
                     payload["pen_home_score"] = new_pen_home
                 if new_pen_away is not None:
                     payload["pen_away_score"] = new_pen_away
-                requests.patch(
+                r = requests.patch(
                     f"{SUPABASE_URL}/rest/v1/matches_v2?id=eq.{internal_id}",
                     headers=HEADERS, json=payload
                 )
-                updated += 1
+                if r.ok:
+                    updated += 1
+                else:
+                    failed += 1
+                    print(f"[{comp_code}] SAVE FAILED for {new_home_team} v {new_away_team} "
+                          f"(match {ext_id}): HTTP {r.status_code} {r.text[:300]}")
 
-    print(f"[{comp_code}] Updated {updated} match(es)." if updated else f"[{comp_code}] No changes.")
+    print(f"[{comp_code}] Updated {updated} match(es).")
+    if failed:
+        print(f"[{comp_code}] {failed} match(es) could not be saved.")
+        return False
 
-    # Update last fetched timestamp
-    requests.post(
+    # Update last fetched timestamp (only when every save worked)
+    r = requests.post(
         f"{SUPABASE_URL}/rest/v1/game_metadata",
         headers={**HEADERS, "Prefer": "return=minimal,resolution=merge-duplicates"},
         json={"game_id": game_id, "key": "scores_fetched_at", "value": datetime.now(timezone.utc).isoformat()}
     )
+    if not r.ok:
+        print(f"[{comp_code}] Could not save scores_fetched_at: HTTP {r.status_code} {r.text[:300]}")
+        return False
+    return True
 
 
 def main():
@@ -144,8 +160,9 @@ def main():
     if not games:
         print("No active games.")
         return
-    for game in games:
-        fetch_and_update(game)
+    results = [fetch_and_update(game) for game in games]
+    if not all(results):
+        sys.exit("Some results were not saved to Supabase. See the messages above.")
 
 
 if __name__ == "__main__":
